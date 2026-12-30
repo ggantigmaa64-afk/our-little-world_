@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#F472A0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Бид Хоёрт ♡">
+    <title>Зөвхөн Бид Хоёрт ♡ — Шинэ Жил</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+                        display: ['"Montserrat"', '"Inter"', 'sans-serif'],
+                        sans: ['"Inter"', '"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#FFF5F8',
+                            100: '#FFE8F0',
+                            200: '#FFD0E0',
+                            300: '#FFA6C4',
+                            400: '#F472A0',
+                            500: '#E54E85',
+                            600: '#C8326A',
+                            700: '#9B2250',
+                        },
+                        gold: {
+                            100: '#FFF8E1',
+                            200: '#F6E2A1',
+                            300: '#E5C158',
+                            400: '#D4A83C',
+                            500: '#B88928',
+                        },
+                        roseGold: '#E6B7A9',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', 'Montserrat', sans-serif;
+            background: radial-gradient(circle at 20% 10%, #FFF7FA 0%, #FFEAF2 45%, #FFF2F7 100%);
+            color: #4A2535;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 208, 224, 0.8);
+            box-shadow: 0 20px 50px rgba(200, 50, 106, 0.1), 0 4px 16px rgba(255, 166, 196, 0.22);
+        }
+
+        .pink-glow { text-shadow: 0 2px 14px rgba(229, 78, 133, 0.18); }
+
+        .slide-panel {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px) scale(0.985);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .slide-panel.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: slideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.36s ease; }
+
+        /* 3D Envelope */
+        .envelope-wrapper { perspective: 1000px; cursor: pointer; }
+        .envelope {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 215px;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #FFC2D8 0%, #FFA3C5 100%);
+            box-shadow: 0 18px 40px rgba(200, 50, 106, 0.22);
+            transition: transform 0.35s ease;
+        }
+        .envelope:hover { transform: translateY(-3px); }
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 118px;
+            background: linear-gradient(180deg, #FF9EC0 0%, #F472A0 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 30;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+        .envelope.open .envelope-flap { transform: rotateX(180deg); z-index: 5; }
+        .envelope-front {
+            position: absolute; inset: 0; border-radius: 16px;
+            background: linear-gradient(135deg, #FFD6E5 0%, #FFB5CE 100%);
+            clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+            z-index: 20; pointer-events: none;
+        }
+        .wax-heart-seal {
+            position: absolute; top: 94px; left: 50%; transform: translateX(-50%); z-index: 35;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .envelope.open .wax-heart-seal { opacity: 0; transform: translateX(-50%) scale(0.5); pointer-events: none; }
+        .envelope-letter-preview {
+            position: absolute; left: 16px; right: 16px; bottom: 14px; height: 156px;
+            background: #FFFDFB; border-radius: 12px; border: 1px solid #FFE0EB;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); z-index: 10;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px;
+        }
+        .envelope.open .envelope-letter-preview { transform: translateY(-74px); }
+
+        /* Polaroid */
+        .polaroid-frame {
+            background: #FFFFFF; padding: 10px 10px 15px 10px; border-radius: 14px;
+            box-shadow: 0 10px 26px rgba(155, 34, 80, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+        }
+        .polaroid-frame:hover { transform: translateY(-4px) rotate(0deg) !important; }
+
+        /* Mongolian Marriage Certificate Cover */
+        .navy-cover {
+            background:
+                radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(0, 0, 0, 0.28) 0%, transparent 50%),
+                linear-gradient(155deg, #163769 0%, #122c54 45%, #0c1e3a 100%);
+            box-shadow:
+                0 24px 55px rgba(12, 30, 58, 0.45),
+                0 8px 22px rgba(0, 0, 0, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 0.14),
+                inset -6px 0 18px rgba(0, 0, 0, 0.35);
+            position: relative;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .navy-cover:hover { transform: translateY(-4px) scale(1.015); }
+        .navy-spine {
+            position: absolute; top: 0; bottom: 0; left: 16px; width: 3px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.22), rgba(255,255,255,0.08), rgba(0,0,0,0.25));
+            border-radius: 2px;
+        }
+        .gold-foil-text {
+            background: linear-gradient(180deg, #F9E7A6 0%, #E5C158 48%, #B88928 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+        }
+        .cover-gold-border { border: 1.5px solid rgba(229, 193, 88, 0.58); }
+
+        @keyframes softPulse {
+            0%, 100% { opacity: 0.72; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-3px); }
+        }
+        .soft-pulse { animation: softPulse 2.2s ease-in-out infinite; }
+
+        .certificate-inside {
+            background: linear-gradient(165deg, #FFFEFB 0%, #FFF9F2 55%, #FFFDF9 100%);
+            box-shadow: 0 24px 55px rgba(155, 34, 80, 0.14), 0 6px 20px rgba(212, 168, 60, 0.18);
+            animation: bookOpen 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes bookOpen {
+            0% { opacity: 0; transform: scale(0.93) rotateY(-10deg); }
+            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+        }
+        .cert-gold-frame {
+            border: 2px solid #E5C158;
+            box-shadow: inset 0 0 0 4px #FFFEFB, inset 0 0 0 5.5px rgba(229, 193, 88, 0.55);
+        }
+
+        .sig-canvas {
+            touch-action: none;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px dashed rgba(212, 168, 60, 0.65);
+            cursor: crosshair;
+        }
+        .sig-canvas.locked {
+            cursor: not-allowed;
+            background: rgba(255, 245, 248, 0.75);
+            border-style: solid;
+            border-color: rgba(229, 78, 133, 0.35);
+        }
+
+        @keyframes stampPop {
+            0% { transform: scale(2.1) rotate(-22deg); opacity: 0; }
+            65% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+        }
+        .seal-stamped {
+            animation: stampPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            box-shadow:
+                0 10px 28px rgba(200, 50, 106, 0.38),
+                0 0 22px rgba(244, 114, 160, 0.55),
+                inset 0 2px 6px rgba(255, 255, 255, 0.5);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(244, 114, 160, 0.4); border-radius: 999px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-dvh">
+
+    <!-- Background Snow & Fireworks -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
+        <div class="px-5 py-2.5 rounded-full bg-white/95 border border-blush-200 shadow-lg flex items-center gap-2 text-sm font-medium text-[#6D2842]">
+            <span id="toast-icon">💗</span>
+            <span id="toast-text">Хадгалагдлаа</span>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         🔐 PIN LOCK SCREEN (Neutral — no hardcoded couple names)
+    ================================================================== -->
+    <div id="passcode-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-[#FFF6FA] via-[#FFEBF3] to-[#FFF0F6]">
+        <div id="passcode-card" class="glass-card w-full max-w-sm rounded-[2rem] p-7 sm:p-8 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-blush-200/50 blur-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-center gap-2 text-4xl mb-3 select-none">
+                    <span>🎀</span><span>❄️</span>
+                </div>
+                <p class="text-[11px] font-semibold tracking-[0.26em] uppercase text-blush-500/80 mb-2">
+                    A LITTLE SECRET PLACE
+                </p>
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#9E3A63] mb-2">
+                    Зөвхөн бид хоёрт <span class="font-normal">♡</span>
+                </h1>
+                <p class="text-sm text-[#7D4B60] mb-6 leading-relaxed">
+                    Бидний бяцхан ертөнцөд тавтай морил.
+                </p>
+
+                <form onsubmit="unlockApp(event)" class="space-y-4">
+                    <input id="passcode-input" type="password" inputmode="numeric" maxlength="12"
+                           placeholder="Нууц кодоо оруулна уу"
+                           class="w-full text-center tracking-[0.25em] px-4 py-3.5 rounded-2xl bg-white/95 border border-blush-200 text-[#6D2842] placeholder-[#B98EA0] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blush-300 shadow-inner">
+
+                    <button type="submit"
+                            class="w-full py-3.5 rounded-full bg-gradient-to-r from-[#C86B92] to-[#B05279] text-white font-display font-semibold text-sm tracking-wide shadow-[0_10px_24px_rgba(176,82,121,0.3)] active:scale-[0.98] transition-all">
+                        Нээх ♡
+                    </button>
+                </form>
+
+                <div class="mt-5 flex flex-col items-center gap-2">
+                    <button type="button" onclick="toggleHint()" class="text-xs font-medium text-blush-500 hover:text-blush-600 underline underline-offset-4">
+                        Сануулга харах
+                    </button>
+                    <p id="passcode-hint-text" class="hidden text-xs text-[#8C586D] bg-blush-50 border border-blush-100 px-3.5 py-2 rounded-xl mt-1"></p>
+                    <p id="passcode-error" class="hidden text-xs text-rose-600 font-medium mt-1">
+                        Нууц код буруу байна. Дахин оролдоорой ♡
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         ⚙️ PROFILE / COUPLE SETTINGS & FULL RESET MODAL
+    ================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#3D1B2A]/45 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-card w-full max-w-md rounded-[2rem] p-6 relative my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-[#6D2842] text-base flex items-center gap-2">
+                    <span>⚙️</span>
+                    <span>Профайл &amp; Тохиргоо</span>
+                </h3>
+                <button type="button" onclick="closeSettings()" class="w-8 h-8 rounded-full bg-blush-50 text-blush-600 flex items-center justify-center hover:bg-blush-100">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-[#7D4B60] mb-1">1-р хүн (Нөхөр)</label>
+                        <input id="cfg-partner1" type="text" placeholder="Жишээ: Өсөхбаяр" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#7D4B60] mb-1">2-р хүн (Эхнэр)</label>
+                        <input id="cfg-partner2" type="text" placeholder="Жишээ: Гантигмаа" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-[#7D4B60] mb-1">Нууц код (PIN)</label>
+                        <input id="setting-code-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#7D4B60] mb-1">Сануулга үг</label>
+                        <input id="setting-hint-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                    </div>
+                </div>
+
+                <!-- Years Management -->
+                <div class="p-3.5 rounded-2xl bg-blush-50/80 border border-blush-200/70">
+                    <label class="block text-xs font-semibold text-[#6D2842] mb-2">Жилийн бүлгүүд (2027, 2028...)</label>
+                    <div id="cfg-years-list" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+                    <div class="flex gap-2">
+                        <input id="cfg-new-year" type="number" min="2020" max="2099" placeholder="Жишээ: 2028"
+                               class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-blush-200 text-xs">
+                        <button type="button" onclick="addYearEdition()" class="px-3.5 py-1.5 rounded-xl bg-blush-500 text-white text-xs font-semibold">
+                            + Он нэмэх
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Backup & Complete Wipe for Next Couple -->
+                <div class="p-3.5 rounded-2xl bg-white/85 border border-blush-200/70 space-y-2.5">
+                    <p class="text-xs font-semibold text-[#6D2842]">Нөөцлөлт &amp; Шинэ хос</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl bg-blush-50 border border-blush-200 text-xs font-medium text-[#6D2842]">
+                            ⬇️ JSON татах
+                        </button>
+                        <label class="px-3 py-1.5 rounded-xl bg-blush-50 border border-blush-200 text-xs font-medium text-[#6D2842] cursor-pointer">
+                            ⬆️ Сэргээх
+                            <input type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)">
+                        </label>
+                    </div>
+                    <div class="pt-1">
+                        <button type="button" id="reset-confirm-btn" onclick="handleFullReset()"
+                                class="w-full px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors">
+                            🔄 Шинэ хос / Бүх өгөгдөл цэвэрлэх
+                        </button>
+                        <p id="reset-hint" class="hidden text-[11px] text-rose-600 mt-1.5 text-center">
+                            Дахин нэг удаа дарж өмнөх бүх нэр, захидал, зураг, дуу, гарын үсгийг бүрэн устгана уу.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-white border border-blush-200 text-xs font-medium text-[#7D4B60]">Болих</button>
+                    <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blush-400 to-blush-500 text-white text-xs font-semibold shadow-sm">Хадгалах</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         📱 SAFARI / PWA INSTALL GUIDE MODAL
+    ================================================================== -->
+    <div id="pwa-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#3D1B2A]/45 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-sm rounded-[2rem] p-6 relative">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-[#6D2842] text-base flex items-center gap-2">
+                    <img id="pwa-modal-icon" src="" alt="App Icon" class="w-7 h-7 rounded-lg shadow-sm">
+                    <span>App болгож суулгах</span>
+                </h3>
+                <button type="button" onclick="closePwaGuide()" class="w-8 h-8 rounded-full bg-blush-50 text-blush-600 flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-xs text-[#6E4054] leading-relaxed mb-3">
+                iPhone-ийн <strong>Safari</strong> дээр нээгээд доорх алхмаар Home Screen дээр апп шиг суулгаарай:
+            </p>
+            <ol class="text-xs text-[#4A2535] space-y-2 bg-blush-50/80 border border-blush-200/70 rounded-2xl p-4 mb-4 list-decimal list-inside">
+                <li>Safari-ийн доод (эсвэл дээд) <strong>Share (↑)</strong> товчийг дарна.</li>
+                <li><strong>“Add to Home Screen”</strong> (Нүүр дэлгэцэд нэмэх) сонгоно.</li>
+                <li><strong>Add</strong> дарснаар манай бяцхан апп нүүр дэлгэц дээр гарч ирнэ.</li>
+            </ol>
+            <div class="flex justify-end">
+                <button type="button" onclick="closePwaGuide()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blush-400 to-blush-500 text-white text-xs font-semibold">Ойлголоо</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         🌸 MAIN APP (5 SLIDES — NO VERTICAL SCROLLING BETWEEN SLIDES)
+    ================================================================== -->
+    <div id="main-app" class="hidden flex-col min-h-dvh w-full max-w-2xl mx-auto px-4 pt-4 pb-28 relative z-10">
+
+        <!-- Top Bar -->
+        <header class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="lockApp()" title="Түгжих"
+                        class="px-3 py-1.5 rounded-full bg-white/85 border border-blush-200 text-[11px] font-medium text-[#8A4E67] hover:bg-white shadow-sm">
+                    🔒
+                </button>
+                <button type="button" onclick="openPwaGuide()" title="Safari App"
+                        class="px-3 py-1.5 rounded-full bg-white/85 border border-blush-200 text-[11px] font-semibold text-blush-600 hover:bg-white shadow-sm">
+                    📲 App
+                </button>
+            </div>
+
+            <!-- Progress Dots (5 Slides) -->
+            <div class="flex items-center gap-1.5 bg-white/80 backdrop-blur-md px-3 py-2 rounded-full border border-blush-200/70 shadow-sm">
+                <button type="button" onclick="goToSlide(0)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="1"></button>
+                <button type="button" onclick="goToSlide(1)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="2"></button>
+                <button type="button" onclick="goToSlide(2)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="3"></button>
+                <button type="button" onclick="goToSlide(3)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="4"></button>
+                <button type="button" onclick="goToSlide(4)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="5"></button>
+                <button type="button" onclick="goToSlide(5)" class="progress-dot w-2.5 h-2.5 rounded-full bg-blush-200 transition-all" aria-label="6"></button>
+            </div>
+
+            <button type="button" onclick="openSettings()" title="Профайл & Тохиргоо"
+                    class="px-3 py-1.5 rounded-full bg-white/85 border border-blush-200 text-[11px] font-medium text-[#8A4E67] hover:bg-white shadow-sm">
+                ⚙️
+            </button>
+        </header>
+
+        <main class="flex-1 flex flex-col justify-center">
+
+            <!-- =========================================================
+                 SLIDE 1 — 🎄 ШИНЭ ЖИЛИЙН МЭНДЧИЛГЭЭ + ОНЫ БҮЛЭГ
+            ========================================================== -->
+            <section id="slide-0" class="slide-panel active">
+                <div class="glass-card rounded-[2rem] p-6 sm:p-9 text-center relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                        <span id="edition-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blush-50 border border-blush-200 text-[11px] font-semibold tracking-wider text-blush-600 uppercase">
+                            🎄 2027 онцгой шинэ жил
+                        </span>
+                        <select id="year-selector" onchange="changeActiveYear(this.value)"
+                                class="px-3 py-1 rounded-full bg-white border border-blush-200 text-xs font-semibold text-[#7A294B] focus:outline-none">
+                        </select>
+                        <button type="button" onclick="toggleEditGreeting()" class="px-2.5 py-1 rounded-full bg-white border border-blush-200 text-[11px] text-blush-600 font-medium">
+                            ✏️ Засах
+                        </button>
+                    </div>
+
+                    <div id="greeting-view">
+                        <h1 id="greeting-headline" class="font-serif text-4xl sm:text-5xl font-bold text-[#7A294B] leading-tight mb-3 pink-glow">
+                            Шинэ жилийн мэнд,<br>миний хайр 💗
+                        </h1>
+                        <p id="greeting-subtext" class="text-sm sm:text-base text-[#6E4054] leading-relaxed max-w-md mx-auto mb-7">
+                            Өнгөрсөн оны хамгийн дулаахан мөчүүд, инээмсэглэл бүрийн минь эзэн болсонд баярлалаа. Хамтдаа илүү олон сайхан дурсамж бүтээе!
+                        </p>
+                    </div>
+
+                    <div id="greeting-edit" class="hidden space-y-3 max-w-md mx-auto mb-6 text-left">
+                        <div>
+                            <label class="block text-xs font-medium text-[#7D4B60] mb-1">Гарчиг</label>
+                            <input id="greeting-headline-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-[#7D4B60] mb-1">Тайлбар</label>
+                            <textarea id="greeting-subtext-input" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="toggleEditGreeting()" class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 text-xs">Болих</button>
+                            <button type="button" onclick="saveGreeting()" class="px-4 py-1.5 rounded-xl bg-blush-500 text-white text-xs font-semibold">Хадгалах</button>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="launchFireworksBurst(7)"
+                            class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-blush-400 via-blush-500 to-gold-300 text-white font-display font-semibold text-sm shadow-[0_12px_28px_rgba(229,78,133,0.3)] hover:scale-105 active:scale-95 transition-all">
+                        <span>🎆</span><span>Салют буудуулах</span>
+                    </button>
+
+                    <div class="mt-7 pt-5 border-t border-blush-100 flex items-center justify-center gap-3 text-xs text-[#9C6B80]">
+                        <span id="header-couple-names">Өсөхбаяр &amp; Гантигмаа</span>
+                        <span>•</span>
+                        <span>❄️ Цас бударч байна</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SLIDE 2 — 💌 3D ДУГТУЙТАЙ ЗАХИДАЛ
+            ========================================================== -->
+            <section id="slide-1" class="slide-panel">
+                <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+                    <div class="flex items-center justify-between gap-2 mb-5">
+                        <div>
+                            <p class="text-[11px] font-semibold tracking-wider uppercase text-blush-500">Хуудас 2 / 5</p>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#7A294B]">Зөвхөн чамдаа бичсэн захидал 💌</h2>
+                        </div>
+                        <button type="button" id="edit-letter-btn" onclick="toggleEditLetter()"
+                                class="px-3 py-1.5 rounded-full bg-white border border-blush-200 text-blush-600 text-xs font-medium hover:bg-blush-50 shrink-0">
+                            ✏️ Засах
+                        </button>
+                    </div>
+
+                    <div id="envelope-stage" class="py-5 flex flex-col items-center">
+                        <div class="envelope-wrapper w-full" onclick="toggleEnvelope()">
+                            <div id="envelope" class="envelope">
+                                <div class="envelope-flap"></div>
+                                <div class="envelope-letter-preview">
+                                    <span class="text-xl mb-1">💗</span>
+                                    <p class="font-serif text-lg font-semibold text-[#7A294B]">Хайрт чамдаа</p>
+                                    <p class="text-[11px] text-[#9C6B80]">Унших бол дээр нь дарна уу</p>
+                                </div>
+                                <div class="envelope-front"></div>
+                                <div class="wax-heart-seal w-12 h-12 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 border-2 border-blush-100 shadow-lg flex items-center justify-center text-white text-lg">
+                                    💌
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-blush-500 font-medium mt-5 soft-pulse">Дугтуй дээр дарж захидлаа нээгээрэй ✨</p>
+                    </div>
+
+                    <div id="letter-content-view" class="hidden mt-2 bg-[#FFFDFB] border border-blush-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-blush-100">
+                            <span id="letter-date-display" class="text-xs text-[#9C6B80]">2027.01.01</span>
+                            <button type="button" onclick="toggleEnvelope(false)" class="text-xs text-blush-500 font-medium">Дугтуйнд буцаах</button>
+                        </div>
+                        <p id="letter-greeting-display" class="font-serif text-xl font-bold text-[#7A294B] mb-3"></p>
+                        <p id="letter-body-display" class="text-sm sm:text-[15px] text-[#5B3143] leading-relaxed whitespace-pre-line mb-4"></p>
+                        <p id="letter-signature-display" class="font-serif text-lg font-semibold text-[#9E3A63] text-right italic"></p>
+                    </div>
+
+                    <div id="letter-edit-view" class="hidden space-y-3 mt-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-[#7D4B60] mb-1">Мэндчилгээ</label>
+                                <input id="letter-greeting-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-[#7D4B60] mb-1">Огноо</label>
+                                <input id="letter-date-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-[#7D4B60] mb-1">Захидлын үгс</label>
+                            <textarea id="letter-body-input" rows="5" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-blush-200 text-sm leading-relaxed"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-[#7D4B60] mb-1">Гарын үсэг</label>
+                            <input id="letter-signature-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-sm">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="cancelEditLetter()" class="px-4 py-2 rounded-xl bg-white border border-blush-200 text-xs font-medium text-[#7D4B60]">Болих</button>
+                            <button type="button" onclick="saveLetter()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blush-400 to-blush-500 text-white text-xs font-semibold">Хадгалах</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SLIDE 3 — 📸 POLAROID ДУРСАМЖ + 🎵 ХАЙРЫГ БОДОГДУУЛАХ ДУУ
+            ========================================================== -->
+            <section id="slide-2" class="slide-panel">
+                <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <p class="text-[11px] font-semibold tracking-wider uppercase text-blush-500">Хуудас 3 / 5</p>
+                            <h2 id="slide3-heading" class="font-serif text-2xl sm:text-3xl font-bold text-[#7A294B]">Бидний нандин дурсамж 📸</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-blush-50 p-1 rounded-full border border-blush-200">
+                            <button type="button" id="tab-photos" onclick="switchSlide3Tab('photos')"
+                                    class="px-3 py-1 rounded-full text-xs font-semibold bg-blush-500 text-white transition-all">
+                                📸 Зураг
+                            </button>
+                            <button type="button" id="tab-songs" onclick="switchSlide3Tab('songs')"
+                                    class="px-3 py-1 rounded-full text-xs font-semibold text-[#7A294B] hover:bg-white transition-all">
+                                🎵 Дуу
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab A: Polaroid Photos -->
+                    <div id="panel-photos">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <select id="photo-year-filter" onchange="renderPhotos()" class="px-3 py-1.5 rounded-full bg-white border border-blush-200 text-xs font-semibold text-[#7A294B]">
+                                <option value="ALL">Бүх он</option>
+                            </select>
+                            <button type="button" onclick="addPolaroidCard()" class="px-3.5 py-1.5 rounded-full bg-blush-500 text-white text-xs font-semibold">+ Зураг нэмэх</button>
+                        </div>
+                        <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[390px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Tab B: Хайрыг бодогдуулах дуу -->
+                    <div id="panel-songs" class="hidden space-y-4">
+                        <div class="rounded-2xl bg-blush-50/75 border border-blush-200/80 p-3.5">
+                            <p class="text-xs font-semibold text-[#6D2842] mb-2.5">✨ Хайрыг бодогдуулах дуу нэмэх</p>
+                            <form onsubmit="addSong(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <select id="song-partner" class="px-3 py-2 rounded-xl bg-white border border-blush-200 text-xs font-semibold text-[#6D2842]">
+                                    <option value="partner1">1-р хүн</option>
+                                    <option value="partner2">2-р хүн</option>
+                                </select>
+                                <input id="song-title" type="text" required placeholder="Дууны нэр" class="px-3 py-2 rounded-xl bg-white border border-blush-200 text-xs">
+                                <input id="song-artist" type="text" placeholder="Уран бүтээлч / Хамтлаг" class="px-3 py-2 rounded-xl bg-white border border-blush-200 text-xs">
+                                <input id="song-url" type="url" placeholder="Линк (YouTube, Spotify, Apple Music...)" class="px-3 py-2 rounded-xl bg-white border border-blush-200 text-xs">
+                                <textarea id="song-why" rows="2" placeholder="Яагаад энэ дуу хайрыг бодогдуулдаг вэ?" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-blush-200 text-xs resize-none"></textarea>
+                                <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-blush-400 to-blush-500 text-white font-display font-semibold text-xs">
+                                    + Дуу хадгалах
+                                </button>
+                            </form>
+                        </div>
+
+                        <div id="songs-list" class="space-y-2.5 max-h-[245px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SLIDE 4 — 💗 ХАМТЫН ХҮСЛҮҮД (YEAR TAG)
+            ========================================================== -->
+            <section id="slide-3" class="slide-panel">
+                <div class="glass-card rounded-[2rem] p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <p class="text-[11px] font-semibold tracking-wider uppercase text-blush-500">Хуудас 4 / 5</p>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#7A294B]">Хамтын хүслүүд 💗</h2>
+                        </div>
+                        <select id="wish-year-filter" onchange="renderWishes()" class="px-3 py-1.5 rounded-full bg-white border border-blush-200 text-xs font-semibold text-[#7A294B]">
+                            <option value="ALL">Бүх он</option>
+                        </select>
+                    </div>
+
+                    <ul id="wish-list" class="space-y-2.5 mb-4 max-h-[290px] overflow-y-auto pr-1"></ul>
+
+                    <form onsubmit="addWish(event)" class="flex gap-2 pt-3 border-t border-blush-100">
+                        <input id="new-wish-input" type="text" placeholder="Шинэ хүсэл бичих..."
+                               class="flex-1 px-4 py-3 rounded-2xl bg-white/95 border border-blush-200 text-sm text-[#4A2535] focus:outline-none focus:ring-2 focus:ring-blush-300">
+                        <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-blush-400 to-blush-500 text-white font-display font-semibold text-xs sm:text-sm shrink-0">
+                            Нэмэх
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 SLIDE 5 — 💍 ГЭРЛЭСНИЙ ГЭРЧИЛГЭЭ (STRICT LOCK AFTER STAMP)
+            ========================================================== -->
+            <section id="slide-4" class="slide-panel">
+                <div id="cert-closed-view" class="flex flex-col items-center justify-center py-2">
+                    <div onclick="openCertificateBooklet()" role="button" tabindex="0"
+                         onkeydown="if(event.key==='Enter'||event.key===' ') openCertificateBooklet()"
+                         class="navy-cover w-full max-w-[325px] aspect-[3/4.15] rounded-[18px] p-5 sm:p-6 flex flex-col items-center justify-between cursor-pointer select-none">
+                        <div class="navy-spine"></div>
+                        <div class="cover-gold-border w-full h-full rounded-[12px] flex flex-col items-center justify-between py-7 px-4 ml-2">
+                            <p class="gold-foil-text font-serif text-lg sm:text-xl font-bold tracking-[0.22em]">МОНГОЛ УЛС</p>
+                            <svg width="104" height="162" viewBox="0 0 120 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="soyomboGold" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FAE8AA"/>
+                                        <stop offset="50%" stop-color="#E5C158"/>
+                                        <stop offset="100%" stop-color="#B88928"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M60 12 C57 20, 65 23, 61 32 C55 29, 54 22, 50 28 C47 34, 52 40, 60 40 C68 40, 73 34, 70 28 C66 22, 65 28, 63 23 C62 19, 64 15, 60 12 Z" fill="url(#soyomboGold)"/>
+                                <circle cx="60" cy="54" r="10" fill="url(#soyomboGold)"/>
+                                <path d="M40 59 A21 15 0 0 0 80 59 A17 11 0 0 1 40 59 Z" fill="url(#soyomboGold)"/>
+                                <polygon points="60,72 47,82 73,82" fill="url(#soyomboGold)"/>
+                                <rect x="44" y="86" width="32" height="5" rx="1.5" fill="url(#soyomboGold)"/>
+                                <rect x="26" y="72" width="12" height="96" rx="2" fill="url(#soyomboGold)"/>
+                                <rect x="82" y="72" width="12" height="96" rx="2" fill="url(#soyomboGold)"/>
+                                <circle cx="60" cy="119" r="17" stroke="url(#soyomboGold)" stroke-width="2.6" fill="none"/>
+                                <path d="M60 102 A17 17 0 0 1 60 136 A8.5 8.5 0 0 1 60 119 A8.5 8.5 0 0 0 60 102 Z" fill="url(#soyomboGold)"/>
+                                <circle cx="60" cy="110.5" r="2.6" fill="#122c54"/>
+                                <circle cx="60" cy="127.5" r="2.6" fill="url(#soyomboGold)"/>
+                                <rect x="44" y="144" width="32" height="5" rx="1.5" fill="url(#soyomboGold)"/>
+                                <polygon points="60,164 47,153 73,153" fill="url(#soyomboGold)"/>
+                            </svg>
+                            <p class="gold-foil-text font-serif text-xl sm:text-2xl font-bold tracking-[0.14em] leading-snug text-center">
+                                ГЭРЛЭСНИЙ<br>ГЭРЧИЛГЭЭ
+                            </p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm font-medium text-[#8C4662] soft-pulse">Нээх бол дээр нь дарна уу ✨</p>
+                </div>
+
+                <div id="cert-open-view" class="hidden">
+                    <div class="certificate-inside rounded-[2rem] p-3 sm:p-4 max-h-[72dvh] overflow-y-auto">
+                        <div class="cert-gold-frame rounded-[1.5rem] p-5 sm:p-6 relative">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span id="cert-lock-badge" class="hidden px-3 py-1 rounded-full bg-blush-100 border border-blush-300 text-[11px] font-bold text-blush-700">
+                                    🔒 Баталгаажсан • Түгжигдсэн
+                                </span>
+                                <button type="button" onclick="closeCertificateBooklet()" class="ml-auto px-3 py-1.5 rounded-full bg-blush-50 border border-gold-300/60 text-xs font-medium text-[#6D2842]">
+                                    📕 Хаах
+                                </button>
+                            </div>
+
+                            <div class="text-center mb-5">
+                                <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-gold-500 mb-1">МОНГОЛ УЛС • ХАЙРЫН ГЭРЧИЛГЭЭ</p>
+                                <h2 id="cert-couple-title" class="font-serif text-3xl sm:text-4xl font-bold text-[#122c54]">
+                                    Өсөхбаяр <span class="text-blush-500">&amp;</span> Гантигмаа
+                                </h2>
+                                <p id="cert-meta-date" class="text-xs text-[#7D4B60] font-medium mt-1">2027 оны 1 сарын 1 • Бие биедээ өгөх амлалт</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                                <div class="rounded-2xl bg-white/90 border border-gold-200 p-3.5">
+                                    <label id="label-promise-1" for="promise-partner1" class="block text-xs font-bold text-[#122c54] mb-1.5">🤵 Амлалт:</label>
+                                    <textarea id="promise-partner1" rows="3" oninput="savePromises()"
+                                              class="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-gold-200/80 text-sm text-[#4A2535] resize-none"></textarea>
+                                </div>
+                                <div class="rounded-2xl bg-white/90 border border-gold-200 p-3.5">
+                                    <label id="label-promise-2" for="promise-partner2" class="block text-xs font-bold text-[#122c54] mb-1.5">👰 Амлалт:</label>
+                                    <textarea id="promise-partner2" rows="3" oninput="savePromises()"
+                                              class="w-full px-3 py-2 rounded-xl bg-[#FFFDF8] border border-gold-200/80 text-sm text-[#4A2535] resize-none"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                                <div class="rounded-2xl bg-white/85 border border-gold-200/90 p-3">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <span id="sig-label-1" class="text-xs font-semibold text-[#122c54]">1-р хүн</span>
+                                        <button type="button" id="clear-sig-partner1" onclick="clearSignature('partner1')" class="text-[11px] font-medium text-blush-500 underline">Арилгах</button>
+                                    </div>
+                                    <canvas id="sig-partner1" class="sig-canvas w-full h-24 rounded-xl"></canvas>
+                                </div>
+                                <div class="rounded-2xl bg-white/85 border border-gold-200/90 p-3">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <span id="sig-label-2" class="text-xs font-semibold text-[#122c54]">2-р хүн</span>
+                                        <button type="button" id="clear-sig-partner2" onclick="clearSignature('partner2')" class="text-[11px] font-medium text-blush-500 underline">Арилгах</button>
+                                    </div>
+                                    <canvas id="sig-partner2" class="sig-canvas w-full h-24 rounded-xl"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center gap-3 pt-3 border-t border-gold-200/70">
+                                <button type="button" id="stamp-btn" onclick="stampCertificate()"
+                                        class="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-blush-400 via-blush-500 to-roseGold text-white font-display font-semibold text-sm shadow-md">
+                                    <span>💗 Баталгаажуулах</span>
+                                </button>
+                                <div id="wax-seal" class="hidden w-28 h-28 rounded-full bg-gradient-to-br from-[#F48FB1] via-[#E54E85] to-[#9B2250] border-4 border-[#F6E2A1] flex-col items-center justify-center text-white text-center select-none p-2">
+                                    <span class="text-xl leading-none mb-0.5">💗</span>
+                                    <span class="text-[8px] font-bold tracking-[0.14em] uppercase">БАТАЛГААЖУУЛАВ</span>
+                                    <span id="seal-year-text" class="text-[10px] font-display font-bold tracking-widest mt-0.5">• 2027 •</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Nav -->
+        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-30">
+            <div class="bg-white/90 backdrop-blur-lg border border-blush-200/80 shadow-[0_10px_30px_rgba(155,34,80,0.14)] rounded-full px-3 py-2 flex items-center justify-between gap-2">
+                <button type="button" id="prev-btn" onclick="prevSlide()" class="px-4 py-2.5 rounded-full bg-blush-50 text-[#7A294B] font-display font-semibold text-xs sm:text-sm disabled:opacity-40">
+                    ← Өмнөх
+                </button>
+                <span id="slide-counter" class="text-xs font-semibold text-blush-500">1 / 5</span>
+                <button type="button" id="next-btn" onclick="nextSlide()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-blush-400 to-blush-500 text-white font-display font-semibold text-xs sm:text-sm disabled:opacity-40">
+                    Дараагийнх →
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        /* ===========================================================
+           APP CONFIG & EXTENSIBLE ARCHITECTURE
+        =========================================================== */
+        const APP_CONFIG = {
+            storageKey: 'bid_hoyort_couple_pwa_v2',
+            totalSlides: 5,
+            defaultPin: '2027',
+            // Future integration placeholder (holiday reminders, push alerts, etc.)
+            futureModules: {
+                holidayReminders: { enabled: false, version: 'planned' }
+            }
+        };
+
+        const DEFAULT_STATE = {
+            profile: {
+                partner1: 'Өсөхбаяр',
+                partner2: 'Гантигмаа',
+                pin: APP_CONFIG.defaultPin,
+                hint: 'Бидний шинэ он (анхдагч: 2027)',
+                activeYear: 2027,
+                years: [2027, 2028, 2029],
+            },
+            greeting: {
+                headline: 'Шинэ жилийн мэнд,\nминий хайр 💗',
+                subtext: 'Өнгөрсөн оны хамгийн дулаахан мөчүүд, инээмсэглэл бүрийн минь эзэн болсонд баярлалаа. Хамтдаа илүү олон сайхан дурсамж бүтээе!'
+            },
+            letter: {
+                date: '2027.01.01',
+                greeting: 'Миний хамгийн хайрт чамдаа,',
+                body: 'Чамтай хамт байх үед хамгийн энгийн өдөр ч хамгийн гоё дурсамж болж хувирдаг. Шинэ ондоо ч эрүүл энх, аз жаргалаар дүүрэн, үргэлж гар гараасаа атгаад урагшилъя шүү.\n\nЧамдаа маш их хайртай 💗',
+                signature: 'Үргэлж чинийх ♡'
+            },
+            photos: [
+                { id: 1, year: 2027, img: '', caption: 'Бидний анхны дулаахан болзоо ♡', rotate: '-1.5deg' },
+                { id: 2, year: 2027, img: '', caption: 'Хамтдаа инээсэн хамгийн гоё өдөр ✨', rotate: '1.5deg' }
+            ],
+            songs: [
+                {
+                    id: 1,
+                    addedBy: 'partner1',
+                    title: 'Perfect',
+                    artist: 'Ed Sheeran',
+                    url: 'https://www.youtube.com/watch?v=2Vv-BfVoq4g',
+                    why: 'Анх хамтдаа явж байхдаа сонсоод энэ мөч удаан үргэлжлээсэй гэж бодсон.'
+                },
+                {
+                    id: 2,
+                    addedBy: 'partner2',
+                    title: 'Golden Hour',
+                    artist: 'JVKE',
+                    url: 'https://open.spotify.com',
+                    why: 'Оройн нар жаргах үед чамтай хамт байх мэдрэмжийг яг санагдуулдаг.'
+                }
+            ],
+            wishes: [
+                { id: 1, year: 2027, text: 'Хамтдаа шинэ газар аялах ✈️', done: false },
+                { id: 2, year: 2027, text: 'Бороотой орой хамт кино үзэх 🍿', done: true },
+                { id: 3, year: 2028, text: 'Шинэ оныг шинэ хотод угтах 🎆', done: false }
+            ],
+            certificate: {
+                promise1: 'Уурласан ч унтахаасаа өмнө заавал эвлэрч, чамайгаа үргэлж сонсож, хайрлаж халамжилна гэж амлаж байна.',
+                promise2: 'Хамтдаа байгаа жижигхэн мөч бүрийг нандигнаж, хүнд үед чинь ч үргэлж хажууд чинь дэмжинэ гэж амлаж байна.',
+                sig1: '',
+                sig2: '',
+                stamped: false
+            }
+        };
+
+        function createCleanBlankState() {
+            const fresh = structuredClone(DEFAULT_STATE);
+            fresh.profile.partner1 = '';
+            fresh.profile.partner2 = '';
+            fresh.profile.pin = APP_CONFIG.defaultPin;
+            fresh.profile.hint = 'Анхдагч код: 2027 (Тохиргооноос солино)';
+            fresh.letter.greeting = 'Хайрт чамдаа,';
+            fresh.letter.body = 'Энд өөрийнхөө захидлыг бичээрэй...';
+            fresh.letter.signature = 'Хайраар ♡';
+            fresh.photos = [
+                { id: 1, year: fresh.profile.activeYear, img: '', caption: 'Шинэ дурсамж ♡', rotate: '-1.5deg' }
+            ];
+            fresh.songs = [];
+            fresh.wishes = [];
+            fresh.certificate = {
+                promise1: '',
+                promise2: '',
+                sig1: '',
+                sig2: '',
+                stamped: false
+            };
+            return fresh;
+        }
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(APP_CONFIG.storageKey);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(DEFAULT_STATE),
+                    ...parsed,
+                    profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+                    greeting: { ...DEFAULT_STATE.greeting, ...(parsed.greeting || {}) },
+                    letter: { ...DEFAULT_STATE.letter, ...(parsed.letter || {}) },
+                    certificate: { ...DEFAULT_STATE.certificate, ...(parsed.certificate || {}) },
+                    songs: Array.isArray(parsed.songs) ? parsed.songs : [],
+                };
+            } catch {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(appState));
+            } catch {
+                showToast('Санах ой дүүрсэн байна', '⚠️');
+            }
+        }
+
+        /* ===========================================================
+           TOAST
+        =========================================================== */
+        let toastTimer;
+        function showToast(text, icon = '💗') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+            }, 2400);
+        }
+
+        /* ===========================================================
+           PWA ICON & DYNAMIC MANIFEST (SAFARI HOME SCREEN)
+        =========================================================== */
+        function initPWA() {
+            const iconCanvas = document.createElement('canvas');
+            iconCanvas.width = 192;
+            iconCanvas.height = 192;
+            const ictx = iconCanvas.getContext('2d');
+            const grad = ictx.createLinearGradient(0, 0, 192, 192);
+            grad.addColorStop(0, '#FFD6E5');
+            grad.addColorStop(1, '#E54E85');
+            ictx.fillStyle = grad;
+            ictx.beginPath();
+            ictx.roundRect(0, 0, 192, 192, 42);
+            ictx.fill();
+            ictx.fillStyle = '#FFFFFF';
+            ictx.font = 'bold 84px serif';
+            ictx.textAlign = 'center';
+            ictx.textBaseline = 'middle';
+            ictx.fillText('♡', 96, 102);
+            const iconUrl = iconCanvas.toDataURL('image/png');
+            document.getElementById('pwa-modal-icon').src = iconUrl;
+
+            const manifest = {
+                name: 'Зөвхөн Бид Хоёрт ♡',
+                short_name: 'Бид Хоёрт ♡',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#FFF5F8',
+                theme_color: '#F472A0',
+                icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        }
+
+        function openPwaGuide() {
+            const m = document.getElementById('pwa-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closePwaGuide() {
+            const m = document.getElementById('pwa-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        /* ===========================================================
+           PIN LOCK & PROFILE / FULL RESET MODAL
+        =========================================================== */
+        let resetArmed = false;
+
+        function toggleHint() {
+            const el = document.getElementById('passcode-hint-text');
+            el.textContent = appState.profile.hint;
+            el.classList.toggle('hidden');
+        }
+
+        function unlockApp(e) {
+            e.preventDefault();
+            const input = document.getElementById('passcode-input');
+            const err = document.getElementById('passcode-error');
+            const card = document.getElementById('passcode-card');
+            if (input.value.trim() === String(appState.profile.pin)) {
+                err.classList.add('hidden');
+                document.getElementById('passcode-screen').classList.add('hidden');
+                const app = document.getElementById('main-app');
+                app.classList.remove('hidden'); app.classList.add('flex');
+                goToSlide(0);
+                launchFireworksBurst(4);
+                showToast('Тавтай морил ♡', '🎀');
+            } else {
+                err.classList.remove('hidden');
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+                input.value = '';
+            }
+        }
+
+        function lockApp() {
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('flex');
+            document.getElementById('passcode-screen').classList.remove('hidden');
+            document.getElementById('passcode-input').value = '';
+        }
+
+        function openSettings() {
+            resetArmed = false;
+            document.getElementById('reset-hint').classList.add('hidden');
+            document.getElementById('cfg-partner1').value = appState.profile.partner1;
+            document.getElementById('cfg-partner2').value = appState.profile.partner2;
+            document.getElementById('setting-code-input').value = appState.profile.pin;
+            document.getElementById('setting-hint-input').value = appState.profile.hint;
+            renderYearsConfig();
+            const m = document.getElementById('settings-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeSettings() {
+            const m = document.getElementById('settings-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function renderYearsConfig() {
+            const wrap = document.getElementById('cfg-years-list');
+            wrap.innerHTML = appState.profile.years.map(y =>
+                `<span class="px-2.5 py-1 rounded-full bg-white border border-blush-200 text-xs font-semibold text-[#6D2842]">${y}</span>`
+            ).join('');
+        }
+        function addYearEdition() {
+            const y = parseInt(document.getElementById('cfg-new-year').value, 10);
+            if (!y || y < 2020 || y > 2099) return;
+            if (!appState.profile.years.includes(y)) {
+                appState.profile.years.push(y);
+                appState.profile.years.sort((a, b) => a - b);
+                saveState();
+                renderYearsConfig();
+                syncYearSelectors();
+                showToast(`${y} он нэмэгдлээ`, '📅');
+            }
+            document.getElementById('cfg-new-year').value = '';
+        }
+        function saveSettings() {
+            appState.profile.partner1 = document.getElementById('cfg-partner1').value.trim();
+            appState.profile.partner2 = document.getElementById('cfg-partner2').value.trim();
+            appState.profile.pin = document.getElementById('setting-code-input').value.trim() || APP_CONFIG.defaultPin;
+            appState.profile.hint = document.getElementById('setting-hint-input').value.trim() || 'Анхдагч код: 2027';
+            saveState();
+            renderAll();
+            closeSettings();
+            showToast('Тохиргоо хадгалагдлаа', '⚙️');
+        }
+
+        function handleFullReset() {
+            if (!resetArmed) {
+                resetArmed = true;
+                document.getElementById('reset-hint').classList.remove('hidden');
+                document.getElementById('reset-confirm-btn').textContent = '⚠️ Тийм, бүгдийг бүрэн цэвэрлэх';
+                return;
+            }
+            localStorage.removeItem(APP_CONFIG.storageKey);
+            appState = createCleanBlankState();
+            saveState();
+            clearSignature('partner1');
+            clearSignature('partner2');
+            renderAll();
+            closeSettings();
+            showToast('Шинэ хосд зориулж бүх өгөгдөл цэвэрлэгдлээ', '🔄');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `bid-hoyort-backup-${appState.profile.activeYear}.json`;
+            a.click();
+            showToast('JSON нөөц татагдлаа', '⬇️');
+        }
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    appState = { ...structuredClone(DEFAULT_STATE), ...parsed };
+                    saveState();
+                    renderAll();
+                    closeSettings();
+                    showToast('Нөөц сэргээгдлээ', '⬆️');
+                } catch {
+                    showToast('JSON файл буруу байна', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ===========================================================
+           SLIDE NAVIGATION (5 SLIDES)
+        =========================================================== */
+        let currentSlide = 0;
+
+        function goToSlide(index) {
+            if (index < 0 || index >= APP_CONFIG.totalSlides) return;
+            currentSlide = index;
+            for (let i = 0; i < APP_CONFIG.totalSlides; i++) {
+                document.getElementById(`slide-${i}`).classList.toggle('active', i === currentSlide);
+            }
+            document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+                dot.classList.toggle('bg-blush-500', i === currentSlide);
+                dot.classList.toggle('w-6', i === currentSlide);
+                dot.classList.toggle('bg-blush-200', i !== currentSlide);
+                dot.classList.toggle('w-2.5', i !== currentSlide);
+            });
+            document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${APP_CONFIG.totalSlides}`;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === APP_CONFIG.totalSlides - 1;
+
+            if (currentSlide === 4 && !document.getElementById('cert-open-view').classList.contains('hidden')) {
+                setTimeout(() => {
+                    if (sigPads.partner1) sigPads.partner1.resize();
+                    if (sigPads.partner2) sigPads.partner2.resize();
+                }, 60);
+            }
+        }
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        /* ===========================================================
+           SNOW & FIREWORKS CANVAS
+        =========================================================== */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = window.innerWidth, ch = window.innerHeight;
+        function resizeCanvas() { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (sigPads.partner1) sigPads.partner1.resize();
+            if (sigPads.partner2) sigPads.partner2.resize();
+        });
+        resizeCanvas();
+
+        const snowflakes = Array.from({ length: 40 }, () => ({
+            x: Math.random() * cw, y: Math.random() * ch,
+            r: Math.random() * 2.5 + 1.1, d: Math.random() * 0.75 + 0.35, o: Math.random() * 0.55 + 0.25
+        }));
+        const particles = [];
+        const FW_COLORS = ['#F472A0', '#FFB5CE', '#E5C158', '#FFD97D', '#FFFFFF', '#E54E85'];
+
+        function createFirework(x, y, count = 30) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                const speed = Math.random() * 3.8 + 1.8;
+                particles.push({
+                    x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                    alpha: 1, color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)], size: Math.random() * 2.8 + 1.6
+                });
+            }
+        }
+        function launchFireworksBurst(times = 5) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => createFirework(cw * (0.2 + Math.random() * 0.6), ch * (0.18 + Math.random() * 0.35), 30), i * 240);
+            }
+        }
+        function animateFX() {
+            ctx.clearRect(0, 0, cw, ch);
+            snowflakes.forEach(s => {
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.o})`;
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+                s.y += s.d; s.x += Math.sin(s.y * 0.012) * 0.4;
+                if (s.y > ch + 6) { s.y = -6; s.x = Math.random() * cw; }
+            });
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                ctx.save(); ctx.globalAlpha = Math.max(p.alpha, 0); ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.alpha -= 0.016;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            requestAnimationFrame(animateFX);
+        }
+
+        /* ===========================================================
+           SLIDE 1: GREETING & YEARS
+        =========================================================== */
+        function syncYearSelectors() {
+            const years = appState.profile.years;
+            const active = appState.profile.activeYear;
+            const ys = document.getElementById('year-selector');
+            ys.innerHTML = years.map(y => `<option value="${y}" ${y === active ? 'selected' : ''}>${y} он</option>`).join('');
+
+            const py = document.getElementById('photo-year-filter');
+            const wy = document.getElementById('wish-year-filter');
+            const opts = `<option value="ALL">Бүх он</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+            py.innerHTML = opts; wy.innerHTML = opts;
+
+            document.getElementById('edition-badge').textContent = `🎄 ${active} онцгой дугаар`;
+            document.getElementById('seal-year-text').textContent = `• ${active} •`;
+        }
+        function changeActiveYear(y) {
+            appState.profile.activeYear = parseInt(y, 10);
+            saveState();
+            syncYearSelectors();
+            syncProfileUI();
+        }
+        function toggleEditGreeting() {
+            const view = document.getElementById('greeting-view');
+            const edit = document.getElementById('greeting-edit');
+            if (edit.classList.contains('hidden')) {
+                document.getElementById('greeting-headline-input').value = appState.greeting.headline;
+                document.getElementById('greeting-subtext-input').value = appState.greeting.subtext;
+                view.classList.add('hidden'); edit.classList.remove('hidden');
+            } else {
+                edit.classList.add('hidden'); view.classList.remove('hidden');
+            }
+        }
+        function saveGreeting() {
+            appState.greeting.headline = document.getElementById('greeting-headline-input').value.trim();
+            appState.greeting.subtext = document.getElementById('greeting-subtext-input').value.trim();
+            saveState();
+            renderGreeting();
+            toggleEditGreeting();
+            showToast('Мэндчилгээ хадгалагдлаа', '🎄');
+        }
+        function renderGreeting() {
+            document.getElementById('greeting-headline').innerHTML = appState.greeting.headline.replace(/\n/g, '<br>');
+            document.getElementById('greeting-subtext').textContent = appState.greeting.subtext;
+        }
+
+        /* ===========================================================
+           SLIDE 2: LETTER
+        =========================================================== */
+        function renderLetter() {
+            document.getElementById('letter-date-display').textContent = appState.letter.date;
+            document.getElementById('letter-greeting-display').textContent = appState.letter.greeting;
+            document.getElementById('letter-body-display').textContent = appState.letter.body;
+            document.getElementById('letter-signature-display').textContent = appState.letter.signature;
+        }
+        function toggleEnvelope(forceOpen) {
+            const env = document.getElementById('envelope');
+            const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !env.classList.contains('open');
+            env.classList.toggle('open', isOpen);
+            if (isOpen) {
+                setTimeout(() => {
+                    document.getElementById('envelope-stage').classList.add('hidden');
+                    document.getElementById('letter-content-view').classList.remove('hidden');
+                }, 650);
+            } else {
+                document.getElementById('letter-content-view').classList.add('hidden');
+                document.getElementById('envelope-stage').classList.remove('hidden');
+                env.classList.remove('open');
+            }
+        }
+        function toggleEditLetter() {
+            const edit = document.getElementById('letter-edit-view');
+            if (!edit.classList.contains('hidden')) { cancelEditLetter(); return; }
+            document.getElementById('letter-date-input').value = appState.letter.date;
+            document.getElementById('letter-greeting-input').value = appState.letter.greeting;
+            document.getElementById('letter-body-input').value = appState.letter.body;
+            document.getElementById('letter-signature-input').value = appState.letter.signature;
+            document.getElementById('envelope-stage').classList.add('hidden');
+            document.getElementById('letter-content-view').classList.add('hidden');
+            edit.classList.remove('hidden');
+            document.getElementById('edit-letter-btn').textContent = 'Хаах';
+        }
+        function cancelEditLetter() {
+            document.getElementById('letter-edit-view').classList.add('hidden');
+            document.getElementById('letter-content-view').classList.remove('hidden');
+            document.getElementById('edit-letter-btn').textContent = '✏️ Засах';
+        }
+        function saveLetter() {
+            appState.letter = {
+                date: document.getElementById('letter-date-input').value.trim() || '2027.01.01',
+                greeting: document.getElementById('letter-greeting-input').value.trim(),
+                body: document.getElementById('letter-body-input').value.trim(),
+                signature: document.getElementById('letter-signature-input').value.trim()
+            };
+            saveState(); renderLetter(); cancelEditLetter();
+            showToast('Захидал хадгалагдлаа', '💌');
+        }
+
+        /* ===========================================================
+           SLIDE 3: POLAROID PHOTOS & ХАЙРЫГ БОДОГДУУЛАХ ДУУ
+        =========================================================== */
+        function switchSlide3Tab(tab) {
+            const isPhotos = tab === 'photos';
+            document.getElementById('panel-photos').classList.toggle('hidden', !isPhotos);
+            document.getElementById('panel-songs').classList.toggle('hidden', isPhotos);
+            document.getElementById('slide3-heading').textContent = isPhotos
+                ? 'Бидний нандин дурсамж 📸'
+                : 'Хайрыг бодогдуулах дуу 🎵';
+
+            const tp = document.getElementById('tab-photos');
+            const ts = document.getElementById('tab-songs');
+            tp.className = isPhotos
+                ? 'px-3 py-1 rounded-full text-xs font-semibold bg-blush-500 text-white transition-all'
+                : 'px-3 py-1 rounded-full text-xs font-semibold text-[#7A294B] hover:bg-white transition-all';
+            ts.className = !isPhotos
+                ? 'px-3 py-1 rounded-full text-xs font-semibold bg-blush-500 text-white transition-all'
+                : 'px-3 py-1 rounded-full text-xs font-semibold text-[#7A294B] hover:bg-white transition-all';
+        }
+
+        function renderPhotos() {
+            const filter = document.getElementById('photo-year-filter').value;
+            const grid = document.getElementById('polaroid-grid');
+            const items = filter === 'ALL' ? appState.photos : appState.photos.filter(p => String(p.year) === filter);
+            grid.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'polaroid-frame';
+                card.style.transform = `rotate(${item.rotate || '0deg'})`;
+                const imgSrc = item.img || 'https://placehold.co/420x320/FFE8F0/B05279?text=Зураг+оруулах+📸';
+                card.innerHTML = `
+                    <label class="block cursor-pointer relative overflow-hidden rounded-lg bg-blush-50 aspect-[4/3] group">
+                        <img src="${imgSrc}" alt="${item.caption}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/420x320/FFE8F0/B05279?text=Зураг'">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-blush-600">${item.year}</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${item.id})">
+                    </label>
+                    <input type="text" value="${item.caption.replace(/"/g, '&quot;')}" onchange="updatePhotoCaption(${item.id}, this.value)"
+                           class="w-full mt-2.5 text-center font-serif text-base text-[#6D2842] bg-transparent border-b border-transparent focus:border-blush-300 focus:outline-none">
+                `;
+                grid.appendChild(card);
+            });
+        }
+        function addPolaroidCard() {
+            appState.photos.push({
+                id: Date.now(),
+                year: appState.profile.activeYear,
+                img: '',
+                caption: 'Шинэ дурсамж ♡',
+                rotate: appState.photos.length % 2 === 0 ? '-1.5deg' : '1.5deg'
+            });
+            saveState(); renderPhotos();
+            showToast('Шинэ Polaroid нэмэгдлээ', '📸');
+        }
+        function uploadPhoto(e, id) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                appState.photos = appState.photos.map(p => p.id === id ? { ...p, img: ev.target.result } : p);
+                saveState(); renderPhotos(); showToast('Зураг хадгалагдлаа', '📸');
+            };
+            reader.readAsDataURL(file);
+        }
+        function updatePhotoCaption(id, text) {
+            appState.photos = appState.photos.map(p => p.id === id ? { ...p, caption: text } : p);
+            saveState(); showToast('Тайлбар хадгалагдлаа', '✨');
+        }
+
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return '';
+            try {
+                const u = new URL(url);
+                let vid = '';
+                if (u.hostname.includes('youtu.be')) vid = u.pathname.replace('/', '');
+                else if (u.hostname.includes('youtube.com')) vid = u.searchParams.get('v') || '';
+                return vid ? `https://www.youtube.com/embed/${encodeURIComponent(vid)}` : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function renderSongs() {
+            const sel = document.getElementById('song-partner');
+            const p1 = appState.profile.partner1 || '1-р хүн';
+            const p2 = appState.profile.partner2 || '2-р хүн';
+            sel.options[0].text = `💗 ${p1}`;
+            sel.options[1].text = `💗 ${p2}`;
+
+            const list = document.getElementById('songs-list');
+            if (!appState.songs.length) {
+                list.innerHTML = `<div class="text-center py-6 text-xs text-[#9C6B80] bg-white/70 rounded-2xl border border-blush-100">Одоогоор дуу нэмэгдээгүй байна. Хоёулаа дуртай дуугаа нэмээрэй 🎵</div>`;
+                return;
+            }
+            list.innerHTML = appState.songs.map(s => {
+                const sender = s.addedBy === 'partner2' ? p2 : p1;
+                const embed = getYouTubeEmbedUrl(s.url);
+                const safeUrl = (s.url || '').replace(/"/g, '&quot;');
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white/90 border border-blush-100 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-full bg-blush-100 text-[10px] font-bold text-blush-700">${sender}</span>
+                                    <h4 class="font-serif text-lg font-bold text-[#6D2842] leading-tight">${s.title}</h4>
+                                </div>
+                                ${s.artist ? `<p class="text-xs text-[#8C586D]">${s.artist}</p>` : ''}
+                            </div>
+                            <button type="button" onclick="deleteSong(${s.id})" class="text-xs text-[#C191A5] hover:text-rose-500 px-1">✕</button>
+                        </div>
+                        ${s.why ? `<p class="text-xs text-[#5B3143] bg-blush-50/70 rounded-xl px-3 py-2 italic">“${s.why}”</p>` : ''}
+                        ${embed ? `<iframe class="w-full h-36 rounded-xl border border-blush-100" src="${embed}" loading="lazy" allowfullscreen></iframe>` : ''}
+                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blush-600 underline underline-offset-2">🎧 Дууг нээж сонсох →</a>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addSong(e) {
+            e.preventDefault();
+            const addedBy = document.getElementById('song-partner').value;
+            const title = document.getElementById('song-title').value.trim();
+            const artist = document.getElementById('song-artist').value.trim();
+            const url = document.getElementById('song-url').value.trim();
+            const why = document.getElementById('song-why').value.trim();
+            if (!title) return;
+            appState.songs.unshift({ id: Date.now(), addedBy, title, artist, url, why });
+            saveState();
+            e.target.reset();
+            renderSongs();
+            showToast('Дуу нэмэгдлээ 🎵', '💗');
+        }
+
+        function deleteSong(id) {
+            appState.songs = appState.songs.filter(s => s.id !== id);
+            saveState();
+            renderSongs();
+        }
+
+        /* ===========================================================
+           SLIDE 4: WISHES
+        =========================================================== */
+        function renderWishes() {
+            const filter = document.getElementById('wish-year-filter').value;
+            const list = document.getElementById('wish-list');
+            const items = filter === 'ALL' ? appState.wishes : appState.wishes.filter(w => String(w.year) === filter);
+            list.innerHTML = '';
+            items.forEach(w => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/85 border border-blush-100';
+                li.innerHTML = `
+                    <button type="button" onclick="toggleWish(${w.id})" class="flex items-center gap-3 text-left flex-1">
+                        <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${w.done ? 'bg-blush-500 border-blush-500 text-white' : 'border-blush-300 bg-white'}">${w.done ? '✓' : ''}</span>
+                        <span class="text-sm ${w.done ? 'line-through text-[#A97B8E]' : 'text-[#4A2535] font-medium'}">${w.text}</span>
+                    </button>
+                    <span class="px-2 py-0.5 rounded-full bg-blush-50 text-[10px] font-semibold text-blush-500">${w.year}</span>
+                    <button type="button" onclick="deleteWish(${w.id})" class="text-xs text-[#C191A5] hover:text-rose-500 px-1.5">✕</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+        function addWish(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-wish-input');
+            const text = input.value.trim();
+            if (!text) return;
+            appState.wishes.push({ id: Date.now(), year: appState.profile.activeYear, text, done: false });
+            input.value = '';
+            saveState(); renderWishes(); showToast('Хүсэл нэмэгдлээ', '💗');
+        }
+        function toggleWish(id) {
+            let justCompleted = false;
+            appState.wishes = appState.wishes.map(w => {
+                if (w.id === id) { justCompleted = !w.done; return { ...w, done: !w.done }; }
+                return w;
+            });
+            saveState(); renderWishes();
+            if (justCompleted) { createFirework(cw / 2, ch * 0.45, 24); showToast('Хүсэл биеллээ! ✨', '🎆'); }
+        }
+        function deleteWish(id) {
+            appState.wishes = appState.wishes.filter(w => w.id !== id);
+            saveState(); renderWishes();
+        }
+
+        /* ===========================================================
+           SLIDE 5: CERTIFICATE (STRICT LOCK AFTER CONFIRM/STAMP)
+        =========================================================== */
+        const sigPads = {};
+        function openCertificateBooklet() {
+            document.getElementById('cert-closed-view').classList.add('hidden');
+            document.getElementById('cert-open-view').classList.remove('hidden');
+            setTimeout(() => {
+                if (sigPads.partner1) sigPads.partner1.resize();
+                if (sigPads.partner2) sigPads.partner2.resize();
+            }, 80);
+        }
+        function closeCertificateBooklet() {
+            document.getElementById('cert-open-view').classList.add('hidden');
+            document.getElementById('cert-closed-view').classList.remove('hidden');
+        }
+        function savePromises() {
+            if (appState.certificate.stamped) return;
+            appState.certificate.promise1 = document.getElementById('promise-partner1').value;
+            appState.certificate.promise2 = document.getElementById('promise-partner2').value;
+            saveState();
+        }
+
+        function setupSignaturePad(role, propName) {
+            const padCanvas = document.getElementById(`sig-${role}`);
+            const padCtx = padCanvas.getContext('2d');
+            function resize() {
+                const rect = padCanvas.getBoundingClientRect();
+                const w = Math.max(rect.width, 180), h = Math.max(rect.height, 96);
+                const dpr = window.devicePixelRatio || 1;
+                padCanvas.width = w * dpr; padCanvas.height = h * dpr;
+                padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                padCtx.strokeStyle = '#122c54'; padCtx.lineWidth = 2.2; padCtx.lineCap = 'round'; padCtx.lineJoin = 'round';
+                const saved = appState.certificate[propName];
+                if (saved) {
+                    const img = new Image();
+                    img.onload = () => padCtx.drawImage(img, 0, 0, w, h);
+                    img.src = saved;
+                }
+            }
+            let drawing = false;
+            function getCoords(e) {
+                const rect = padCanvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: cx - rect.left, y: cy - rect.top };
+            }
+            function start(e) {
+                if (appState.certificate.stamped) return;
+                drawing = true; const c = getCoords(e); padCtx.beginPath(); padCtx.moveTo(c.x, c.y); e.preventDefault();
+            }
+            function move(e) {
+                if (!drawing || appState.certificate.stamped) return;
+                const c = getCoords(e); padCtx.lineTo(c.x, c.y); padCtx.stroke(); e.preventDefault();
+            }
+            function end() {
+                if (!drawing) return;
+                drawing = false;
+                appState.certificate[propName] = padCanvas.toDataURL('image/png');
+                saveState();
+            }
+            padCanvas.addEventListener('mousedown', start);
+            padCanvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            padCanvas.addEventListener('touchstart', start, { passive: false });
+            padCanvas.addEventListener('touchmove', move, { passive: false });
+            padCanvas.addEventListener('touchend', end);
+            sigPads[role] = { canvas: padCanvas, ctx: padCtx, propName, resize };
+            resize();
+        }
+
+        function clearSignature(role) {
+            if (appState.certificate.stamped) return;
+            const pad = sigPads[role];
+            if (!pad) return;
+            pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+            appState.certificate[pad.propName] = '';
+            saveState();
+        }
+
+        function applyCertificateLockState() {
+            const locked = !!appState.certificate.stamped;
+            const p1 = document.getElementById('promise-partner1');
+            const p2 = document.getElementById('promise-partner2');
+            p1.readOnly = locked; p2.readOnly = locked;
+            p1.disabled = locked; p2.disabled = locked;
+
+            document.getElementById('clear-sig-partner1').classList.toggle('hidden', locked);
+            document.getElementById('clear-sig-partner2').classList.toggle('hidden', locked);
+            document.getElementById('sig-partner1').classList.toggle('locked', locked);
+            document.getElementById('sig-partner2').classList.toggle('locked', locked);
+            document.getElementById('cert-lock-badge').classList.toggle('hidden', !locked);
+
+            const seal = document.getElementById('wax-seal');
+            const btn = document.getElementById('stamp-btn');
+            if (locked) {
+                seal.classList.remove('hidden'); seal.classList.add('flex', 'seal-stamped');
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = '<span>🔒 Баталгаажсан • Түгжигдсэн</span>';
+            } else {
+                seal.classList.add('hidden'); seal.classList.remove('flex', 'seal-stamped');
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = '<span>💗 Баталгаажуулах</span>';
+            }
+        }
+
+        function stampCertificate() {
+            if (appState.certificate.stamped) return;
+            appState.certificate.promise1 = document.getElementById('promise-partner1').value;
+            appState.certificate.promise2 = document.getElementById('promise-partner2').value;
+            appState.certificate.stamped = true;
+            saveState();
+            applyCertificateLockState();
+            launchFireworksBurst(6);
+            showToast('Гэрчилгээ баталгаажиж түгжигдлээ! 🔒', '💗');
+        }
+
+        /* ===========================================================
+           PROFILE UI SYNC & INIT
+        =========================================================== */
+        function syncProfileUI() {
+            const p1 = appState.profile.partner1 || '1-р хүн';
+            const p2 = appState.profile.partner2 || '2-р хүн';
+            const activeYear = appState.profile.activeYear;
+            const coupleText = (appState.profile.partner1 && appState.profile.partner2)
+                ? `${appState.profile.partner1} & ${appState.profile.partner2}`
+                : 'Зөвхөн бид хоёрт ♡';
+
+            document.getElementById('header-couple-names').textContent = coupleText;
+            document.getElementById('cert-couple-title').innerHTML = `${p1} <span class="text-blush-500">&amp;</span> ${p2}`;
+            document.getElementById('cert-meta-date').textContent = `${activeYear} оны 1 сарын 1 • Бие биедээ өгөх амлалт`;
+            document.getElementById('label-promise-1').textContent = `🤵 ${p1}-ийн амлалт:`;
+            document.getElementById('label-promise-2').textContent = `👰 ${p2}-ийн амлалт:`;
+            document.getElementById('sig-label-1').textContent = `1-р хүн: ${p1}`;
+            document.getElementById('sig-label-2').textContent = `2-р хүн: ${p2}`;
+        }
+
+        function renderAll() {
+            syncProfileUI();
+            syncYearSelectors();
+            renderGreeting();
+            renderLetter();
+            renderPhotos();
+            renderSongs();
+            renderWishes();
+            document.getElementById('promise-partner1').value = appState.certificate.promise1;
+            document.getElementById('promise-partner2').value = appState.certificate.promise2;
+            setupSignaturePad('partner1', 'sig1');
+            setupSignaturePad('partner2', 'sig2');
+            applyCertificateLockState();
+        }
+
+        window.onload = function() {
+            animateFX();
+            initPWA();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
